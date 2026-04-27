@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QuickNotes</title>
+</head>
+<body>
+
+    <h1>QuickNotes</h1>
+
+    <h3>Nova Nota</h3>
+    <input type="text" id="texto" placeholder="Digite sua nota">
+    <button onclick="adicionarNota()">Adicionar</button>
+
+    <h3>Notas</h3>
+    <ul id="lista"></ul>
+
+    <script>
+        async function carregarNotas() {
+            const resposta = await fetch("/notas");
+            const notas = await resposta.json();
+
+            const lista = document.getElementById("lista");
+            lista.innerHTML = "";
+
+            notas.forEach(nota => {
+                const item = document.createElement("li");
+                item.innerText = nota.texto;
+                lista.appendChild(item);
+            });
+        }
+
+        async function adicionarNota() {
+            const texto = document.getElementById("texto").value;
+
+            await fetch("/notas", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ texto })
+            });
+
+            document.getElementById("texto").value = "";
+            carregarNotas();
+        }
+
+        carregarNotas();
+    </script>
+
+</body>
+</html>
